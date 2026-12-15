@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Магічна дуель: Битва заклинань | Magical Duel</title>
+  <style>
+    :root {
+      --bg-deep: #0b0e17;
+      --bg-panel: #131929;
+      --bg-card: #1b2338;
+      --border-gold: #c9a24b;
+      --gold-light: #f3d58d;
+      --text-main: #eef2ff;
+      --text-muted: #9aa7c7;
+      --hp-color: #2ecc71;
+      --hp-low: #e74c3c;
+      --mp-color: #3498db;
+      --accent-purple: #9b59b6;
+      --gryffindor: #ae0001;
+      --gryffindor-gold: #eeba30;
+      --slytherin: #1a472a;
+      --slytherin-silver: #5d8a68;
+      --ravenclaw: #222f5b;
+      --hufflepuff: #ecb939;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1a2238 0%, var(--bg-deep) 75%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      background: var(--bg-panel);
+      border: 1px solid rgba(201, 162, 75, 0.35);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+
+    header {
+      background: linear-gradient(90deg, #101524, #1d263f, #101524);
+      border-bottom: 1px solid rgba(201, 162, 75, 0.4);
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 1.45rem;
+      color: var(--gold-light);
+      letter-spacing: 0.5px;
+      text-shadow: 0 0 12px rgba(243, 213, 141, 0.35);
+    }
+
+    .nav-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #d4af37, #aa8222);
+      color: #0b0e17;
+      box-shadow: 0 4px 12px rgba(212, 175, 55, 0.25);
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.1);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--gold-light);
+      border: 1px solid rgba(201, 162, 75, 0.4);
+    }
+
+    .btn-outline:hover, .btn-outline.active {
+      background: rgba(201, 162, 75, 0.2);
+      border-color: var(--gold-light);
+    }
+
+    .screen {
+      display: none;
+      padding: 24px;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      color: var(--gold-light);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Houses Grid */
+    .houses-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .house-card {
+      background: var(--bg-card);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .house-card:hover {
+      transform: translateY(-2px);
+      background: #222c46;
+    }
+
+    .house-card.selected {
+      border-color: var(--gold-light);
+      box-shadow: 0 0 18px rgba(243, 213, 141, 0.25);
+    }
+
+    .house-card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .house-card p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Filter tabs */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Opponents Grid */
+    .opponents-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .opp-card {
+      background: var(--bg-card);
+      border: 2px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .opp-card:hover {
+      transform: translateY(-2px);
+      background: #222c46;
+    }
+
+    .opp-card.selected {
+      border-color: var(--gold-light);
+      box-shadow: 0 0 18px rgba(243, 213, 141, 0.28);
+    }
+
+    .opp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .opp-badge {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-weight: 700;
+    }
+
+    .badge-gryffindor {
+      background: rgba(174, 0, 1, 0.35);
+      color: #ffcf56;
+      border: 1px solid #eeba30;
+    }
+
+    .badge-slytherin {
+      background: rgba(26, 71, 42, 0.55);
+      color: #8ce0a8;
+      border: 1px solid #5d8a68;
+    }
+
+    .opp-card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 4px;
+    }
+
+    .opp-card p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .start-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    /* Arena */
+    .arena-top {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .fighter-box {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .fighter-name {
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .fighter-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .bar-wrap {
+      margin-bottom: 8px;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      margin-bottom: 3px;
+    }
+
+    .bar-bg {
+      width: 100%;
+      height: 10px;
+      background: rgba(0, 0, 0, 0.45);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      transition: width 0.35s ease;
+    }
+
+    .vs-badge {
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: var(--gold-light);
+      text-align: center;
+    }
+
+    #duelCanvas {
+      width: 100%;
+      height: 180px;
+      background: radial-gradient(circle at center, #1b2540 0%, #0b0e17 100%);
+      border-radius: 12px;
+      border: 1px solid rgba(201, 162, 75, 0.3);
+      display: block;
+      margin-bottom: 14px;
+    }
+
+    .dialogue-box {
+      background: rgba(201, 162, 75, 0.1);
+      border-left: 3px solid var(--gold-light);
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+      color: #f8e7b9;
+    }
+
+    /* Wand Minigame */
+    .wand-box {
+      display: none;
+      background: #182036;
+      border: 1px solid var(--gold-light);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .wand-box.active {
+      display: block;
+    }
+
+    .runes-display {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 10px 0;
+    }
+
+    .rune-pill {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .rune-pill.done {
+      background: rgba(46, 204, 113, 0.25);
+      border-color: #2ecc71;
+      color: #2ecc71;
+    }
+
+    .rune-btns {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rune-btn {
+      background: #24304f;
+      color: var(--gold-light);
+      border: 1px solid var(--border-gold);
+      padding: 10px 16px;
+      font-size: 1rem;
+    }
+
+    .rune-btn:hover {
+      background: #32426b;
+    }
+
+    /* Spells Grid */
+    .spells-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .spell-btn {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-main);
+      text-align: left;
+      padding: 12px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .spell-btn:hover:not(:disabled) {
+      border-color: var(--gold-light);
+      background: #232e4a;
+      transform: translateY(-1px);
+    }
+
+    .spell-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .spell-top {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      color: var(--gold-light);
+    }
+
+    .spell-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .battle-log {
+      background: #0d121f;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 12px;
+      height: 120px;
+      overflow-y: auto;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .battle-log p {
+      margin-bottom: 4px;
+    }
+
+    /* Grimoire */
+    .grimoire-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .grim-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(201, 162, 75, 0.25);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .grim-card h3 {
+      color: var(--gold-light);
+      margin-bottom: 6px;
+    }
+
+    .grim-card p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    @media (max-width: 640px) {
+      .arena-top {
+        grid-template-columns: 1fr;
+      }
+      .vs-badge {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>⚡ Магічна дуель: Битва заклинань</h1>
+      <div class="nav-btns">
+        <button class="btn-outline active" id="navMenu" onclick="showScreen('menu')">🏰 Вибір дуелі</button>
+        <button class="btn-outline" id="navGrimoire" onclick="showScreen('grimoire')">📖 Ґримуар</button>
+        <button class="btn-outline" id="soundToggle" onclick="toggleSound()">🔊 Звук: УВІМК</button>
+        <button class="btn-outline" id="langToggle" onclick="toggleLanguage()">🇬🇧 English</button>
+      </div>
+    </header>
+
+    <!-- MENU SCREEN -->
+    <div id="screen-menu" class="screen active">
+      <div class="section-title">1. Оберіть свій факультет Гоґвортсу</div>
+      <div class="houses-grid" id="housesGrid"></div>
+
+      <div class="section-title">2. Оберіть суперника для дуелі</div>
+      <div class="filter-bar">
+        <button class="btn-outline active" id="filter-all" onclick="setFilter('all')">Усі дуелянти</button>
+        <button class="btn-outline" id="filter-gryffindor" onclick="setFilter('gryffindor')">🦁 Ґрифіндор</button>
+        <button class="btn-outline" id="filter-slytherin" onclick="setFilter('slytherin')">🐍 Слизерин / Темні сили</button>
+      </div>
+      <div class="opponents-grid" id="opponentsGrid"></div>
+
+      <div class="start-row">
+        <label class="toggle-label">
+          <input type="checkbox" id="wandChallengeToggle" checked />
+          Мінігра «Помах чарівною паличкою» (+35% до сили заклинання)
+        </label>
+        <button class="btn-gold" style="font-size: 1rem; padding: 12px 24px;" onclick="startDuel()">
+          ⚡ Розпочати дуель
+        </button>
+      </div>
+    </div>
+
+    <!-- ARENA SCREEN -->
+    <div id="screen-arena" class="screen">
+      <div class="arena-top">
+        <div class="fighter-box" id="playerBox">
+          <div class="fighter-name">
+            <span id="playerName">Ви</span>
+            <span id="playerHouseBadge"></span>
+          </div>
+          <div class="fighter-sub" id="playerBonusText"></div>
+          <div class="bar-wrap">
+            <div class="bar-label"><span>Здоров'я (HP)</span><span id="playerHpText">100/100</span></div>
+            <div class="bar-bg"><div class="bar-fill" id="playerHpBar" style="width:100%; background: var(--hp-color);"></div></div>
+          </div>
+          <div class="bar-wrap" style="margin-bottom:0;">
+            <div class="bar-label"><span>Магія (MP)</span><span id="playerMpText">100/100</span></div>
+            <div class="bar-bg"><div class="bar-fill" id="playerMpBar" style="width:100%; background: var(--mp-color);"></div></div>
+          </div>
+        </div>
+
+        <div class="vs-badge">VS</div>
+
+        <div class="fighter-box" id="enemyBox">
+          <div class="fighter-name">
+            <span id="enemyName">Суперник</span>
+            <span id="enemyHouseBadge"></span>
+          </div>
+          <div class="fighter-sub" id="enemyTitleText"></div>
+          <div class="bar-wrap">
+            <div class="bar-label"><span>Здоров'я (HP)</span><span id="enemyHpText">100/100</span></div>
+            <div class="bar-bg"><div class="bar-fill" id="enemyHpBar" style="width:100%; background: var(--hp-color);"></div></div>
+          </div>
+          <div class="bar-wrap" style="margin-bottom:0;">
+            <div class="bar-label"><span>Статус</span><span id="enemyStatusText">Готовий до бою</span></div>
+            <div class="bar-bg"><div class="bar-fill" id="enemyStatusBar" style="width:100%; background: var(--accent-purple);"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <canvas id="duelCanvas" width="880" height="180"></canvas>
+
+      <div class="dialogue-box" id="dialogueBox">Приготуйте чарівну паличку!</div>
+
+      <div class="wand-box" id="wandBox">
+        <div style="font-weight:700; color: var(--gold-light);">✨ Повторіть рух паличкою (натисніть кнопки або клавіші 1–4):</div>
+        <div class="runes-display" id="runesDisplay"></div>
+        <div class="rune-btns">
+          <button class="rune-btn" onclick="pressRune(0)">1: ⬆️ Вгору</button>
+          <button class="rune-btn" onclick="pressRune(1)">2: ➡️ Вправо</button>
+          <button class="rune-btn" onclick="pressRune(2)">3: ⬇️ Вниз</button>
+          <button class="rune-btn" onclick="pressRune(3)">4: 🌀 Коло</button>
+        </div>
+      </div>
+
+      <div class="spells-grid" id="spellsGrid"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span style="font-size:0.85rem; color:var(--text-muted);">Хроніка дуелі:</span>
+        <button class="btn-outline" style="padding:4px 10px; font-size:0.8rem;" onclick="showScreen('menu')">🏳️ Змінити суперника</button>
+      </div>
+      <div class="battle-log" id="battleLog"></div>
+    </div>
+
+    <!-- GRIMOIRE SCREEN -->
+    <div id="screen-grimoire" class="screen">
+      <div class="section-title">📖 Ґримуар магічних заклинань</div>
+      <div class="grimoire-grid" id="grimoireGrid"></div>
+    </div>
+  </div>
+
+  <script>
+
+    let language = 'uk';
+    const EN = {
+      // Navigation and menu
+      '⚡ Магічна дуель: Битва заклинань':'⚡ Magical Duel: Battle of Spells',
+      '🏰 Вибір дуелі':'🏰 Choose a Duel','📖 Ґримуар':'📖 Grimoire',
+      '🔊 Звук: УВІМК':'🔊 Sound: ON','🔇 Звук: ВИМК':'🔇 Sound: OFF',
+      '🇬🇧 English':'🇬🇧 English','🇺🇦 Українська':'🇺🇦 Українська',
+      '1. Оберіть свій факультет Гоґвортсу':'1. Choose your Hogwarts house',
+      '2. Оберіть суперника для дуелі':'2. Choose your opponent',
+      'Усі дуелянти':'All duelists','🦁 Ґрифіндор':'🦁 Gryffindor',
+      '🐍 Слизерин / Темні сили':'🐍 Slytherin / Dark Arts',
+      'Мінігра «Помах чарівною паличкою» (+35% до сили заклинання)':'Wand movement mini-game (+35% spell power)',
+      '⚡ Розпочати дуель':'⚡ Start Duel','Ви':'You','Суперник':'Opponent',
+      "Здоров'я (HP)":"Health (HP)",'Магія (MP)':'Magic (MP)','Статус':'Status',
+      'Готовий до бою':'Ready to fight','Ослаблений (-50%)':'Weakened (-50%)',
+      'Щит Протего':'Protego shield','VS':'VS',
+      'Приготуйте чарівну паличку!':'Prepare your wand!',
+      '✨ Повторіть рух паличкою (натисніть кнопки або клавіші 1–4):':'✨ Repeat the wand movement (click the buttons or press keys 1–4):',
+      '1: ⬆️ Вгору':'1: ⬆️ Up','2: ➡️ Вправо':'2: ➡️ Right','3: ⬇️ Вниз':'3: ⬇️ Down','4: 🌀 Коло':'4: 🌀 Circle',
+      'Хроніка дуелі:':'Duel log:','🏳️ Змінити суперника':'🏳️ Change opponent',
+      '📖 Ґримуар магічних заклинань':'📖 Grimoire of Magical Spells',
+      'Витрати магії:':'Magic cost:','Перезарядка:':'Cooldown:',
+      'ход(и)':'turn(s)',
+      'ход(и)':'turn(s)','хід':'turn(s)',
+      '🐍 Слизерин':'🐍 Slytherin','🦁 Ґрифіндор':'🦁 Gryffindor',
+      '🦅 Рейвенклов':'🦅 Ravenclaw','🦡 Гафелпаф':'🦡 Hufflepuff',
+      '+20% до критичної шкоди та потужніші темні чари':'+20% critical damage and stronger dark spells',
+      '+15% до сили атакувальних заклинань':'+15% attack spell power',
+      '+25 максимальної магії та швидке відновлення MP':'+25 maximum magic and faster MP regeneration',
+      "+25 здоров'я та +25% до захисту й лікування":"+25 health and +25% to defence and healing",
+      'Рівень 1 • Новачок':'Level 1 • Beginner','Рівень 2 • Відмінниця':'Level 2 • Top Student',
+      'Рівень 3 • Легенда':'Level 3 • Legend','Рівень 1 • Суперник':'Level 1 • Rival',
+      'Рівень 2 • Небезпечна':'Level 2 • Dangerous','Рівень 3 • Бос':'Level 3 • Boss',
+      '💀 Темні сили':'💀 Dark Arts','🐍 Спадкоємець Слизерину':'🐍 Heir of Slytherin',
+      'Ступефай':'Stupefy','Експеліармус':'Expelliarmus','Протего':'Protego',
+      'Інсендіо':'Incendio','Експекто Патронум':'Expecto Patronum','Авада Кедавра':'Avada Kedavra',
+      'Оглушливе заклинання, яке збиває супротивника з ніг яскравим червоним спалахом.':'A stunning spell that knocks an opponent off their feet with a bright red flash.',
+      'Червоний оглушливий промінь. Надійна базова атака.':'A red stunning beam. A reliable basic attack.',
+      'Завдає шкоди та послаблює наступну атаку ворога на 50%.':'Deals damage and weakens the enemy’s next attack by 50%.',
+      'Заклинання роззброєння. Фірмовий прийом Гаррі Поттера, здатний вибити паличку з рук.':'The disarming spell. Harry Potter’s signature move, capable of knocking a wand from an opponent’s hand.',
+      "Створює магічний щит, що блокує 75% наступного удару та відновлює 10 MP.":"Creates a magical shield that blocks 75% of the next hit and restores 10 MP.",
+      "Щитові чари, які відбивають прокляття та фізичні атаки невидимим бар'єром.":"A protective charm that deflects curses and physical attacks with an invisible barrier.",
+      "Потужний струмінь полум'я з високою шкодою.":"A powerful jet of flame that deals heavy damage.",
+      "Заклинання виклику вогню, що випускає з кінчика палички жарке полум'я.":"A fire-making spell that sends a burst of flame from the tip of the wand.",
+      'Світлий захисник відновлює здоров’я та знімає ослаблення.':'A bright guardian restores health and removes weakening effects.',
+      'Світлий захисник відновлює здоров\'я та знімає ослаблення.':'A bright guardian restores health and removes weakening effects.',
+      'Стародавні світлі чари, що втілюють найщасливіші спогади чарівника у срібного захисника.':'An ancient light charm that transforms a wizard’s happiest memories into a silver guardian.',
+      'Нищівний зелений промінь величезної сили (потребує багато магії).':'A devastating green beam of immense power (requires a lot of magic).',
+      'Непрощене заклинання, що супроводжується сліпучим зеленим спалахом.':'An Unforgivable Curse accompanied by a blinding green flash.',
+      'Вірний друг Гаррі Поттера. Атакує прямолінійно, але іноді припускається помилок у вимові.':'Harry Potter’s loyal friend. He attacks directly, but sometimes mispronounces spells.',
+      'Найрозумніша чарівниця свого курсу. Вміло комбінує захисні щити «Протего» та точні чари.':'The brightest witch of her year. She skilfully combines Protego shields with precise spells.',
+      'Майстер «Експеліармуса» та «Експекто Патронум». Має швидку реакцію та високу витривалість.':'A master of Expelliarmus and Expecto Patronum. Has quick reflexes and great endurance.',
+      'Хитрий дуелянт зі Слизерину. Любить раптові атаки та знезброєння.':'A cunning Slytherin duelist. He favours surprise attacks and disarming spells.',
+      'Безжальна послідовниця Темного Лорда. Використовує агресивні прокляття.':'A ruthless follower of the Dark Lord. She uses aggressive curses.',
+      'Наймогутніший темний чарівник. Володіє нищівними заклинаннями.':'The most powerful dark wizard. He commands devastating spells.',
+      '«Я не відступлю, навіть якщо моя паличка знову заіскрить!»':'“I won’t back down, even if my wand sparks again!”',
+      '«Слизеринець? Покажемо, чого вартий справжній Ґрифіндор!»':'“A Slytherin? Let’s show them what a true Gryffindor can do!”',
+      '«Усе вирішує техніка помаху та чітка вимова. Починаймо!»':'“It all comes down to wand technique and clear pronunciation. Let’s begin!”',
+      '«Сподіваюся, ти вивчив теорію захисту, слизеринцю — сьогодні вона тобі знадобиться!»':'“I hope you studied Defence theory, Slytherin — you’ll need it today!”',
+      '«Я пройшов через чимало дуелей. Захищайся!»':'“I’ve been through many duels. Defend yourself!”',
+      '«Знову протистояння Слизерину та Ґрифіндору? Я готовий!»':'“Another Slytherin versus Gryffindor showdown? I’m ready!”',
+      '«Мій батько почує про те, як швидко ти програв!»':'“My father will hear how quickly you lost!”',
+      '«Перевіримо, хто з нас гідний представляти Слизерин!»':'“Let’s see which of us deserves to represent Slytherin!”',
+      '«Яка чарівна дуель! Пограймося трохи!»':'“What a delightful duel! Let’s have some fun!”',
+      '«Покажи, чи вистачить тобі сміливості для справжньої магії, змійко!»':'“Show me whether you have the courage for real magic, little snake!”',
+      '«Є лише сила, і ті, хто занадто слабкий, щоб її прагнути...»':'“There is only power, and those too weak to seek it…”',
+      '«Ти з мого факультету, але чи гідний ти стояти переді мною?»':'“You are from my house, but are you worthy to stand before me?”',
+      '✨ Ідеальний помах паличкою! Сила заклинання +35%!':'✨ Perfect wand movement! Spell power +35%!',
+      '💫 Паличка збилася з ритму — заклинання спрацювало зі звичайною силою.':'💫 Your wand movement was off — the spell worked at normal strength.',
+      '🛡️ Ви застосували «Протего»! Наступний удар ворога буде поглинуто.':'🛡️ You cast Protego! The next enemy attack will be absorbed.',
+      '🐍 Підступний критичний удар Слизерину!':'🐍 A cunning Slytherin critical hit!',
+      '✨ Ви викликали Патронуса':'✨ You summoned a Patronus',
+      '🏆 ПЕРЕМОГА!':'🏆 VICTORY!','💀 ПОРАЗКА!':'💀 DEFEAT!',
+    };
+
+    function tr(value) {
+      if (language === 'uk' || typeof value !== 'string') return value;
+      return EN[value] || value;
+    }
+
+    function toggleLanguage() {
+      language = language === 'uk' ? 'en' : 'uk';
+      document.documentElement.lang = language;
+      document.getElementById('langToggle').textContent = language === 'uk' ? '🇬🇧 English' : '🇺🇦 Українська';
+      applyStaticLanguage();
+      renderHouses();
+      renderOpponents();
+      renderGrimoire();
+      if (document.getElementById('screen-arena').classList.contains('active')) {
+        document.getElementById('playerName').textContent = tr('Ви');
+        document.getElementById('playerHouseBadge').textContent = tr(selectedHouse.name);
+        document.getElementById('playerBonusText').textContent = tr(selectedHouse.bonusText);
+        document.getElementById('enemyName').textContent = tr(selectedOpponent.name);
+        document.getElementById('enemyHouseBadge').textContent = tr(selectedOpponent.houseLabel);
+        document.getElementById('enemyTitleText').textContent = tr(selectedOpponent.level);
+        document.getElementById('dialogueBox').textContent = tr('Приготуйте чарівну паличку!');
+        updateUI();
+        renderRunes();
+      }
+    }
+
+    function applyStaticLanguage() {
+      const ids = {
+        'navMenu':'🏰 Вибір дуелі','navGrimoire':'📖 Ґримуар',
+        'soundToggle': soundEnabled ? '🔊 Звук: УВІМК' : '🔇 Звук: ВИМК'
+      };
+      Object.entries(ids).forEach(([id, value]) => document.getElementById(id).textContent = tr(value));
+      const exact = [
+        ['.section-title','1. Оберіть свій факультет Гоґвортсу'],
+      ];
+      // Translate fixed labels without disturbing generated game content.
+      const replacements = [
+        ['#screen-menu > .section-title:nth-of-type(1)','1. Оберіть свій факультет Гоґвортсу'],
+        ['#screen-menu > .section-title:nth-of-type(2)','2. Оберіть суперника для дуелі'],
+        ['#screen-arena .dialogue-box','Приготуйте чарівну паличку!'],
+        ['#screen-arena > div:nth-of-type(4) > span','Хроніка дуелі:']
+      ];
+      replacements.forEach(([selector, original]) => {
+        const el = document.querySelector(selector);
+        if (el && language === 'en') el.textContent = tr(original);
+      });
+      document.querySelector('header h1').textContent = tr('⚡ Магічна дуель: Битва заклинань');
+      const nav = document.getElementById('navMenu');
+      const grim = document.getElementById('navGrimoire');
+      nav.textContent = tr('🏰 Вибір дуелі');
+      grim.textContent = tr('📖 Ґримуар');
+      document.getElementById('soundToggle').textContent = tr(soundEnabled ? '🔊 Звук: УВІМК' : '🔇 Звук: ВИМК');
+      document.getElementById('filter-all').textContent = tr('Усі дуелянти');
+      document.getElementById('filter-gryffindor').textContent = tr('🦁 Ґрифіндор');
+      document.getElementById('filter-slytherin').textContent = tr('🐍 Слизерин / Темні сили');
+      document.querySelector('#screen-menu .toggle-label').lastChild.textContent = ' ' + tr('Мінігра «Помах чарівною паличкою» (+35% до сили заклинання)');
+      document.querySelector('#screen-menu .start-row .btn-gold').textContent = tr('⚡ Розпочати дуель');
+      document.querySelector('#screen-arena .wand-box > div:first-child').textContent = tr('✨ Повторіть рух паличкою (натисніть кнопки або клавіші 1–4):');
+      const runeButtons = document.querySelectorAll('.rune-btn');
+      ['1: ⬆️ Вгору','2: ➡️ Вправо','3: ⬇️ Вниз','4: 🌀 Коло'].forEach((v,i)=>{ if(runeButtons[i]) runeButtons[i].textContent=tr(v); });
+      const arenaLabels = document.querySelectorAll('.fighter-box .bar-label');
+      if (arenaLabels[0]) arenaLabels[0].firstElementChild.textContent = tr("Здоров'я (HP)");
+      if (arenaLabels[1]) arenaLabels[1].firstElementChild.textContent = tr('Магія (MP)');
+      if (arenaLabels[2]) arenaLabels[2].firstElementChild.textContent = tr("Здоров'я (HP)");
+      if (arenaLabels[3]) arenaLabels[3].firstElementChild.textContent = tr('Статус');
+      document.querySelector('#screen-arena > div:nth-of-type(4) > span').textContent = tr('Хроніка дуелі:');
+      document.querySelector('#screen-arena > div:nth-of-type(4) > button').textContent = tr('🏳️ Змінити суперника');
+      document.querySelector('#screen-grimoire .section-title').textContent = tr('📖 Ґримуар магічних заклинань');
+      document.querySelectorAll('.grim-card p strong').forEach(el => {
+        if (el.textContent.includes('Витрати магії:')) el.textContent = tr('Витрати магії:');
+        if (el.textContent.includes('Перезарядка:')) el.textContent = tr('Перезарядка:');
+      });
+    }
+
+    const HOUSES = [
+      {
+        id: 'slytherin',
+        name: '🐍 Слизерин',
+        color: '#2ecc71',
+        bonusText: '+20% до критичної шкоди та потужніші темні чари',
+        hp: 105,
+        mp: 105,
+        dmgMult: 1.12,
+        healMult: 1.0,
+        mpRegen: 14
+      },
+      {
+        id: 'gryffindor',
+        name: '🦁 Ґрифіндор',
+        color: '#e74c3c',
+        bonusText: '+15% до сили атакувальних заклинань',
+        hp: 110,
+        mp: 100,
+        dmgMult: 1.15,
+        healMult: 1.0,
+        mpRegen: 12
+      },
+      {
+        id: 'ravenclaw',
+        name: '🦅 Рейвенклов',
+        color: '#3498db',
+        bonusText: '+25 максимальної магії та швидке відновлення MP',
+        hp: 100,
+        mp: 125,
+        dmgMult: 1.05,
+        healMult: 1.05,
+        mpRegen: 18
+      },
+      {
+        id: 'hufflepuff',
+        name: '🦡 Гафелпаф',
+        color: '#f1c40f',
+        bonusText: '+25 здоров\'я та +25% до захисту й лікування',
+        hp: 125,
+        mp: 100,
+        dmgMult: 1.0,
+        healMult: 1.25,
+        mpRegen: 14
+      }
+    ];
+
+    const OPPONENTS = [
+      {
+        id: 'ron',
+        name: 'Рон Візлі',
+        house: 'gryffindor',
+        houseLabel: '🦁 Ґрифіндор',
+        level: 'Рівень 1 • Новачок',
+        hp: 95,
+        dmg: 14,
+        color: '#e67e22',
+        desc: 'Вірний друг Гаррі Поттера. Атакує прямолінійно, але іноді припускається помилок у вимові.',
+        quoteDefault: '«Я не відступлю, навіть якщо моя паличка знову заіскрить!»',
+        quoteVsSlytherin: '«Слизеринець? Покажемо, чого вартий справжній Ґрифіндор!»'
+      },
+      {
+        id: 'hermione',
+        name: 'Герміона Ґрейнджер',
+        house: 'gryffindor',
+        houseLabel: '🦁 Ґрифіндор',
+        level: 'Рівень 2 • Відмінниця',
+        hp: 125,
+        dmg: 19,
+        color: '#e74c3c',
+        desc: 'Найрозумніша чарівниця свого курсу. Вміло комбінує захисні щити «Протего» та точні чари.',
+        quoteDefault: '«Усе вирішує техніка помаху та чітка вимова. Починаймо!»',
+        quoteVsSlytherin: '«Сподіваюся, ти вивчив теорію захисту, слизеринцю — сьогодні вона тобі знадобиться!»'
+      },
+      {
+        id: 'harry',
+        name: 'Гаррі Поттер',
+        house: 'gryffindor',
+        houseLabel: '🦁 Ґрифіндор',
+        level: 'Рівень 3 • Легенда',
+        hp: 155,
+        dmg: 24,
+        color: '#ff4d4d',
+        desc: 'Майстер «Експеліармуса» та «Експекто Патронум». Має швидку реакцію та високу витривалість.',
+        quoteDefault: '«Я пройшов через чимало дуелей. Захищайся!»',
+        quoteVsSlytherin: '«Знову протистояння Слизерину та Ґрифіндору? Я готовий!»'
+      },
+      {
+        id: 'draco',
+        name: 'Драко Мелфой',
+        house: 'slytherin',
+        houseLabel: '🐍 Слизерин',
+        level: 'Рівень 1 • Суперник',
+        hp: 100,
+        dmg: 15,
+        color: '#2ecc71',
+        desc: 'Хитрий дуелянт зі Слизерину. Любить раптові атаки та знезброєння.',
+        quoteDefault: '«Мій батько почує про те, як швидко ти програв!»',
+        quoteVsSlytherin: '«Перевіримо, хто з нас гідний представляти Слизерин!»'
+      },
+      {
+        id: 'bellatrix',
+        name: 'Белатриса Лестранж',
+        house: 'slytherin',
+        houseLabel: '💀 Темні сили',
+        level: 'Рівень 2 • Небезпечна',
+        hp: 135,
+        dmg: 21,
+        color: '#9b59b6',
+        desc: 'Безжальна послідовниця Темного Лорда. Використовує агресивні прокляття.',
+        quoteDefault: '«Яка чарівна дуель! Пограймося трохи!»',
+        quoteVsSlytherin: '«Покажи, чи вистачить тобі сміливості для справжньої магії, змійко!»'
+      },
+      {
+        id: 'voldemort',
+        name: 'Лорд Волдеморт',
+        house: 'slytherin',
+        houseLabel: '🐍 Спадкоємець Слизерину',
+        level: 'Рівень 3 • Бос',
+        hp: 175,
+        dmg: 27,
+        color: '#1abc9c',
+        desc: 'Наймогутніший темний чарівник. Володіє нищівними заклинаннями.',
+        quoteDefault: '«Є лише сила, і ті, хто занадто слабкий, щоб її прагнути...»',
+        quoteVsSlytherin: '«Ти з мого факультету, але чи гідний ти стояти переді мною?»'
+      }
+    ];
+
+    const SPELLS = [
+      {
+        id: 'stupefy',
+        name: 'Ступефай',
+        type: 'attack',
+        mp: 12,
+        power: 22,
+        cooldown: 0,
+        color: '#ff4757',
+        desc: 'Червоний оглушливий промінь. Надійна базова атака.',
+        lore: 'Оглушливе заклинання, яке збиває супротивника з ніг яскравим червоним спалахом.'
+      },
+      {
+        id: 'expelliarmus',
+        name: 'Експеліармус',
+        type: 'disarm',
+        mp: 18,
+        power: 18,
+        cooldown: 2,
+        color: '#ffa502',
+        desc: 'Завдає шкоди та послаблює наступну атаку ворога на 50%.',
+        lore: 'Заклинання роззброєння. Фірмовий прийом Гаррі Поттера, здатний вибити паличку з рук.'
+      },
+      {
+        id: 'protego',
+        name: 'Протего',
+        type: 'shield',
+        mp: 15,
+        power: 0,
+        cooldown: 2,
+        color: '#3498db',
+        desc: 'Створює магічний щит, що блокує 75% наступного удару та відновлює 10 MP.',
+        lore: 'Щитові чари, які відбивають прокляття та фізичні атаки невидимим бар\'єром.'
+      },
+      {
+        id: 'incendio',
+        name: 'Інсендіо',
+        type: 'attack',
+        mp: 24,
+        power: 34,
+        cooldown: 2,
+        color: '#ff6b35',
+        desc: 'Потужний струмінь полум\'я з високою шкодою.',
+        lore: 'Заклинання виклику вогню, що випускає з кінчика палички жарке полум\'я.'
+      },
+      {
+        id: 'patronus',
+        name: 'Експекто Патронум',
+        type: 'heal',
+        mp: 25,
+        power: 28,
+        cooldown: 3,
+        color: '#a3e4ff',
+        desc: 'Світлий захисник відновлює здоров\'я та знімає ослаблення.',
+        lore: 'Стародавні світлі чари, що втілюють найщасливіші спогади чарівника у срібного захисника.'
+      },
+      {
+        id: 'avadakedavra',
+        name: 'Авада Кедавра',
+        type: 'ultimate',
+        mp: 48,
+        power: 62,
+        cooldown: 4,
+        color: '#2ecc71',
+        desc: 'Нищівний зелений промінь величезної сили (потребує багато магії).',
+        lore: 'Непрощене заклинання, що супроводжується сліпучим зеленим спалахом.'
+      }
+    ];
+
+    let selectedHouse = HOUSES[0]; // Slytherin default
+    let selectedOpponent = OPPONENTS[0]; // Ron Weasley (Gryffindor) default
+    let currentFilter = 'all';
+    let soundEnabled = true;
+
+    let state = {
+      playerHp: 100,
+      playerMaxHp: 100,
+      playerMp: 100,
+      playerMaxMp: 100,
+      enemyHp: 100,
+      enemyMaxHp: 100,
+      shieldActive: false,
+      enemyWeakened: false,
+      enemyShield: false,
+      cooldowns: {},
+      busy: false,
+      pendingSpell: null,
+      runeSeq: [],
+      runeStep: 0
+    };
+
+    // Audio Synthesizer
+    let audioCtx = null;
+    function playTone(freq, duration, type = 'sine', slideTo = null) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + duration);
+        }
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundToggle').textContent = tr(soundEnabled ? '🔊 Звук: УВІМК' : '🔇 Звук: ВИМК');
+    }
+
+    function showScreen(name) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + name).classList.add('active');
+      document.getElementById('navMenu').classList.toggle('active', name === 'menu');
+      document.getElementById('navGrimoire').classList.toggle('active', name === 'grimoire');
+    }
+
+    function renderHouses() {
+      const grid = document.getElementById('housesGrid');
+      grid.innerHTML = HOUSES.map(h => `
+        <div class="house-card ${selectedHouse.id === h.id ? 'selected' : ''}" onclick="selectHouse('${h.id}')">
+          <h3 style="color:${h.color}">${tr(h.name)}</h3>
+          <p>${tr(h.bonusText)}</p>
+        </div>
+      `).join('');
+    }
+
+    function selectHouse(id) {
+      selectedHouse = HOUSES.find(h => h.id === id);
+      renderHouses();
+      if (id === 'slytherin') {
+        setFilter('gryffindor');
+      }
+      playTone(520, 0.12, 'triangle', 680);
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      ['all', 'gryffindor', 'slytherin'].forEach(f => {
+        document.getElementById('filter-' + f).classList.toggle('active', f === filter);
+      });
+      renderOpponents();
+    }
+
+    function renderOpponents() {
+      const grid = document.getElementById('opponentsGrid');
+      const list = currentFilter === 'all'
+        ? OPPONENTS
+        : OPPONENTS.filter(o => o.house === currentFilter);
+
+      grid.innerHTML = list.map(o => `
+        <div class="opp-card ${selectedOpponent.id === o.id ? 'selected' : ''}" onclick="selectOpponent('${o.id}')">
+          <div class="opp-header">
+            <span class="opp-badge ${o.house === 'gryffindor' ? 'badge-gryffindor' : 'badge-slytherin'}">${tr(o.houseLabel)}</span>
+            <span style="font-size:0.78rem; color:var(--text-muted)">${tr(o.level)}</span>
+          </div>
+          <h3>${tr(o.name)}</h3>
+          <p>${tr(o.desc)}</p>
+        </div>
+      `).join('');
+    }
+
+    function selectOpponent(id) {
+      selectedOpponent = OPPONENTS.find(o => o.id === id);
+      renderOpponents();
+      playTone(440, 0.12, 'sine', 580);
+    }
+
+    function renderGrimoire() {
+      const grid = document.getElementById('grimoireGrid');
+      grid.innerHTML = SPELLS.map(s => `
+        <div class="grim-card">
+          <h3 style="color:${s.color}">${tr(s.name)}</h3>
+          <p style="margin-bottom:8px;"><strong>${tr('Витрати магії:')}</strong> ${s.mp} MP • <strong>${tr('Перезарядка:')}</strong> ${s.cooldown} ${tr('ход(и)')}</p>
+          <p>${tr(s.lore)}</p>
+        </div>
+      `).join('');
+    }
+
+    function startDuel() {
+      state = {
+        playerHp: selectedHouse.hp,
+        playerMaxHp: selectedHouse.hp,
+        playerMp: selectedHouse.mp,
+        playerMaxMp: selectedHouse.mp,
+        enemyHp: selectedOpponent.hp,
+        enemyMaxHp: selectedOpponent.hp,
+        shieldActive: false,
+        enemyWeakened: false,
+        enemyShield: false,
+        cooldowns: {},
+        busy: false,
+        pendingSpell: null,
+        runeSeq: [],
+        runeStep: 0
+      };
+
+      document.getElementById('playerName').textContent = tr('Ви');
+      document.getElementById('playerHouseBadge').textContent = tr(selectedHouse.name);
+      document.getElementById('playerBonusText').textContent = tr(selectedHouse.bonusText);
+
+      document.getElementById('enemyName').textContent = tr(selectedOpponent.name);
+      document.getElementById('enemyHouseBadge').textContent = tr(selectedOpponent.houseLabel);
+      document.getElementById('enemyTitleText').textContent = tr(selectedOpponent.level);
+
+      const quote = selectedHouse.id === 'slytherin'
+        ? selectedOpponent.quoteVsSlytherin
+        : selectedOpponent.quoteDefault;
+
+      document.getElementById('dialogueBox').textContent = `${tr(selectedOpponent.name)}: ${quote}`;
+      document.getElementById('battleLog').innerHTML = `<p>⚡ Дуель розпочалася! Ви (${tr(selectedHouse.name)}) проти ${tr(selectedOpponent.name)} (${tr(selectedOpponent.houseLabel)}).</p>`;
+      document.getElementById('wandBox').classList.remove('active');
+
+      showScreen('arena');
+      updateUI();
+      drawArenaIdle();
+      playTone(330, 0.25, 'triangle', 660);
+    }
+
+    function logMsg(text, color = '#eef2ff') {
+      const log = document.getElementById('battleLog');
+      const p = document.createElement('p');
+      p.style.color = color;
+      p.textContent = text;
+      log.prepend(p);
+    }
+
+    function updateUI() {
+      const pHpPct = Math.max(0, (state.playerHp / state.playerMaxHp) * 100);
+      const pMpPct = Math.max(0, (state.playerMp / state.playerMaxMp) * 100);
+      const eHpPct = Math.max(0, (state.enemyHp / state.enemyMaxHp) * 100);
+
+      document.getElementById('playerHpText').textContent = `${Math.max(0, Math.round(state.playerHp))}/${state.playerMaxHp}`;
+      document.getElementById('playerMpText').textContent = `${Math.round(state.playerMp)}/${state.playerMaxMp}`;
+      document.getElementById('playerHpBar').style.width = pHpPct + '%';
+      document.getElementById('playerHpBar').style.background = pHpPct < 30 ? 'var(--hp-low)' : 'var(--hp-color)';
+      document.getElementById('playerMpBar').style.width = pMpPct + '%';
+
+      document.getElementById('enemyHpText').textContent = `${Math.max(0, Math.round(state.enemyHp))}/${state.enemyMaxHp}`;
+      document.getElementById('enemyHpBar').style.width = eHpPct + '%';
+      document.getElementById('enemyHpBar').style.background = eHpPct < 30 ? 'var(--hp-low)' : 'var(--hp-color)';
+
+      let statuses = [];
+      if (state.enemyWeakened) statuses.push(tr('Ослаблений (-50%)'));
+      if (state.enemyShield) statuses.push(tr('Щит Протего'));
+      document.getElementById('enemyStatusText').textContent = statuses.length ? statuses.join(', ') : tr('Готовий до бою');
+
+      renderSpellButtons();
+    }
+
+    function renderSpellButtons() {
+      const grid = document.getElementById('spellsGrid');
+      const gameOver = state.playerHp <= 0 || state.enemyHp <= 0;
+
+      grid.innerHTML = SPELLS.map(s => {
+        const cd = state.cooldowns[s.id] || 0;
+        const noMp = state.playerMp < s.mp;
+        const disabled = state.busy || gameOver || cd > 0 || noMp;
+        let statusTag = `${s.mp} MP`;
+        if (cd > 0) statusTag = `⏳ ${cd} хід`;
+
+        return `
+          <button class="spell-btn" ${disabled ? 'disabled' : ''} onclick="chooseSpell('${s.id}')">
+            <div class="spell-top">
+              <span style="color:${s.color}">${tr(s.name)}</span>
+              <span>${statusTag}</span>
+            </div>
+            <div class="spell-desc">${tr(s.desc)}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function chooseSpell(id) {
+      if (state.busy) return;
+      const spell = SPELLS.find(s => s.id === id);
+      if (!spell || state.playerMp < spell.mp || (state.cooldowns[id] || 0) > 0) return;
+
+      const useWand = document.getElementById('wandChallengeToggle').checked;
+      if (useWand) {
+        state.busy = true;
+        state.pendingSpell = spell;
+        state.runeSeq = [
+          Math.floor(Math.random() * 4),
+          Math.floor(Math.random() * 4),
+          Math.floor(Math.random() * 4)
+        ];
+        state.runeStep = 0;
+        renderRunes();
+        document.getElementById('wandBox').classList.add('active');
+        renderSpellButtons();
+      } else {
+        executePlayerSpell(spell, 1.0);
+      }
+    }
+
+    const RUNE_NAMES = ['⬆️ Вгору', '➡️ Вправо', '⬇️ Вниз', '🌀 Коло'];
+    function renderRunes() {
+      const box = document.getElementById('runesDisplay');
+      box.innerHTML = state.runeSeq.map((r, idx) => `
+        <div class="rune-pill ${idx < state.runeStep ? 'done' : ''}">${tr(RUNE_NAMES[r])}</div>
+      `).join('');
+    }
+
+    function pressRune(num) {
+      if (!state.pendingSpell) return;
+      const expected = state.runeSeq[state.runeStep];
+      if (num === expected) {
+        state.runeStep++;
+        playTone(450 + state.runeStep * 140, 0.1, 'sine');
+        renderRunes();
+        if (state.runeStep >= state.runeSeq.length) {
+          const spell = state.pendingSpell;
+          state.pendingSpell = null;
+          document.getElementById('wandBox').classList.remove('active');
+          logMsg(tr('✨ Ідеальний помах паличкою! Сила заклинання +35%!'), '#f3d58d');
+          executePlayerSpell(spell, 1.35);
+        }
+      } else {
+        const spell = state.pendingSpell;
+        state.pendingSpell = null;
+        document.getElementById('wandBox').classList.remove('active');
+        playTone(180, 0.2, 'sawtooth', 120);
+        logMsg(tr('💫 Паличка збилася з ритму — заклинання спрацювало зі звичайною силою.'), '#9aa7c7');
+        executePlayerSpell(spell, 1.0);
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (!state.pendingSpell) return;
+      if (['1', '2', '3', '4'].includes(e.key)) {
+        pressRune(parseInt(e.key, 10) - 1);
+      }
+    });
+
+    function executePlayerSpell(spell, wandMult) {
+      state.busy = true;
+      state.playerMp -= spell.mp;
+      if (spell.cooldown > 0) state.cooldowns[spell.id] = spell.cooldown;
+
+      animateBeam(true, spell.color, () => {
+        if (spell.type === 'shield') {
+          state.shieldActive = true;
+          state.playerMp = Math.min(state.playerMaxMp, state.playerMp + 10);
+          logMsg(`🛡️ Ви застосували «${spell.name}»! Наступний удар ворога буде поглинуто.`, '#3498db');
+          playTone(600, 0.25, 'sine', 850);
+        } else if (spell.type === 'heal') {
+          const heal = Math.round(spell.power * selectedHouse.healMult * wandMult);
+          state.playerHp = Math.min(state.playerMaxHp, state.playerHp + heal);
+          logMsg(`✨ Ви викликали Патронуса («${spell.name}») і відновили ${heal} HP!`, '#a3e4ff');
+          playTone(520, 0.35, 'triangle', 920);
+        } else {
+          let dmg = Math.round(spell.power * selectedHouse.dmgMult * wandMult);
+          if (selectedHouse.id === 'slytherin' && Math.random() < 0.3) {
+            dmg = Math.round(dmg * 1.2);
+            logMsg('🐍 Підступний критичний удар Слизерину!', '#2ecc71');
+          }
+          if (state.enemyShield) {
+            dmg = Math.round(dmg * 0.35);
+            state.enemyShield = false;
+            logMsg(`🛡️ Щит ${tr(selectedOpponent.name)} поглинув частину шкоди!`, '#9aa7c7');
+          }
+          state.enemyHp -= dmg;
+          logMsg(`⚡ Ви влучили заклинанням «${spell.name}» і завдали ${dmg} шкоди!`, spell.color);
+          playTone(260, 0.3, 'sawtooth', 90);
+
+          if (spell.type === 'disarm') {
+            state.enemyWeakened = true;
+            logMsg(`🪄 ${tr(selectedOpponent.name)} дезорієнтований — його наступна атака слабша на 50%!`, '#ffa502');
+          }
+        }
+
+        updateUI();
+
+        if (state.enemyHp <= 0) {
+          endDuel(true);
+          return;
+        }
+
+        setTimeout(enemyTurn, 750);
+      });
+    }
+
+    function enemyTurn() {
+      // Tick player cooldowns & regen MP
+      Object.keys(state.cooldowns).forEach(k => {
+        if (state.cooldowns[k] > 0) state.cooldowns[k]--;
+      });
+      state.playerMp = Math.min(state.playerMaxMp, state.playerMp + selectedHouse.mpRegen);
+
+      const roll = Math.random();
+      if (roll < 0.22 && state.enemyHp < state.enemyMaxHp * 0.7 && !state.enemyShield) {
+        state.enemyShield = true;
+        animateBeam(false, '#3498db', () => {
+          logMsg(`🛡️ ${tr(selectedOpponent.name)} накладає на себе щит «Протего»!`, '#3498db');
+          playTone(500, 0.2, 'sine', 700);
+          state.busy = false;
+          updateUI();
+        });
+        return;
+      }
+
+      const enemySpells = selectedOpponent.house === 'gryffindor'
+        ? ['Ступефай', 'Експеліармус', 'Інсендіо']
+        : ['Ступефай', 'Круціо', 'Серпенсортія'];
+      const chosenName = enemySpells[Math.floor(Math.random() * enemySpells.length)];
+
+      let dmg = Math.round(selectedOpponent.dmg * (0.85 + Math.random() * 0.35));
+      if (state.enemyWeakened) {
+        dmg = Math.round(dmg * 0.5);
+        state.enemyWeakened = false;
+      }
+      if (state.shieldActive) {
+        dmg = Math.round(dmg * 0.25);
+        state.shieldActive = false;
+        logMsg('🛡️ Ваш щит «Протего» відбив більшу частину ворожого заклинання!', '#3498db');
+      }
+
+      animateBeam(false, selectedOpponent.color, () => {
+        state.playerHp -= dmg;
+        logMsg(`🔥 ${tr(selectedOpponent.name)} застосовує «${chosenName}» і завдає ${dmg} шкоди!`, selectedOpponent.color);
+        playTone(220, 0.28, 'square', 80);
+
+        if (state.playerHp <= 0) {
+          endDuel(false);
+          return;
+        }
+
+        state.busy = false;
+        updateUI();
+      });
+    }
+
+    function endDuel(playerWon) {
+      state.busy = false;
+      updateUI();
+      if (playerWon) {
+        logMsg(`🏆 ПЕРЕМОГА! Ви здолали чарівника ${tr(selectedOpponent.name)}!`, '#2ecc71');
+        document.getElementById('dialogueBox').textContent = `🏆 Перемога факультету ${tr(selectedHouse.name)}! Можете обрати наступного суперника.`;
+        playTone(523, 0.15, 'triangle');
+        setTimeout(() => playTone(659, 0.15, 'triangle'), 160);
+        setTimeout(() => playTone(784, 0.3, 'triangle'), 320);
+      } else {
+        logMsg(`💀 ПОРАЗКА! ${tr(selectedOpponent.name)} виявився сильнішим у цій дуелі.`, '#e74c3c');
+        document.getElementById('dialogueBox').textContent = language === 'en' ? 'Duel over. Try a different spell strategy!' : 'Дуель завершено. Спробуйте іншу тактику заклинань!';
+        playTone(220, 0.3, 'sawtooth', 110);
+      }
+    }
+
+    // Canvas Visuals
+    const canvas = document.getElementById('duelCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function drawWizards(beamProgress = 0, fromPlayer = true, beamColor = '#ff4757') {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Arena floor line
+      ctx.strokeStyle = 'rgba(201, 162, 75, 0.25)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(40, 150);
+      ctx.lineTo(canvas.width - 40, 150);
+      ctx.stroke();
+
+      // Player aura & silhouette
+      drawWizardFigure(130, 115, selectedHouse.color, selectedHouse.name, state.shieldActive);
+
+      // Enemy aura & silhouette
+      drawWizardFigure(canvas.width - 130, 115, selectedOpponent.color, selectedOpponent.name, state.enemyShield);
+
+      // Spell beam
+      if (beamProgress > 0) {
+        const startX = fromPlayer ? 165 : canvas.width - 165;
+        const endX = fromPlayer ? canvas.width - 165 : 165;
+        const curX = startX + (endX - startX) * beamProgress;
+
+        ctx.save();
+        ctx.strokeStyle = beamColor;
+        ctx.shadowColor = beamColor;
+        ctx.shadowBlur = 20;
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(startX, 100);
+        ctx.lineTo(curX, 100);
+        ctx.stroke();
+
+        // Spark head
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(curX, 100, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawWizardFigure(x, y, color, label, hasShield) {
+      ctx.save();
+      // Aura
+      const grad = ctx.createRadialGradient(x, y, 5, x, y, 48);
+      grad.addColorStop(0, color + '66');
+      grad.addColorStop(1, 'transparent');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(x, y, 48, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cloak triangle
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x, y - 24);
+      ctx.lineTo(x - 20, y + 32);
+      ctx.lineTo(x + 20, y + 32);
+      ctx.closePath();
+      ctx.fill();
+
+      // Head
+      ctx.fillStyle = '#f3d58d';
+      ctx.beginPath();
+      ctx.arc(x, y - 32, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Shield bubble
+      if (hasShield) {
+        ctx.strokeStyle = '#3498db';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(x, y, 44, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Label
+      ctx.fillStyle = '#eef2ff';
+      ctx.font = 'bold 12px Segoe UI';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x, y + 52);
+      ctx.restore();
+    }
+
+    function drawArenaIdle() {
+      drawWizards(0);
+    }
+
+    function animateBeam(fromPlayer, color, onDone) {
+      let progress = 0;
+      function step() {
+        progress += 0.08;
+        drawWizards(Math.min(1, progress), fromPlayer, color);
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          setTimeout(() => {
+            drawArenaIdle();
+            onDone();
+          }, 120);
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    // Initialize
+    renderHouses();
+    renderOpponents();
+    renderGrimoire();
+    applyStaticLanguage();
+  </script>
+</body>
+</html>
